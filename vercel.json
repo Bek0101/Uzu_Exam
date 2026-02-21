@@ -1,16 +1,16 @@
 {
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
-  "devCommand": "npm run dev",
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "env": {
-    "NODE_ENV": "production"
-  },
-  "redirects": [
-    {
-      "source": "/",
-      "destination": "/index.html"
-    }
-  ]
+    "buildCommand": "npm run build",
+    "outputDirectory": "dist",
+    "devCommand": "npm run dev",
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "env": {
+        "NODE_ENV": "production"
+    },
+    "redirects": [
+        {
+            "source": "/",
+            "destination": "/index.html"
+        }
+    ]
 }

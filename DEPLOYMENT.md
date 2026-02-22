@@ -1,6 +1,6 @@
 # Deployment Guide - Japan Post Address Search Web App
 
-## ✅ STEP 1: LOCAL TESTING (COMPLETE)
+## ✅  LOCAL TESTING (COMPLETE)
 
 Your app is currently running locally:
 
@@ -23,71 +23,7 @@ URL: http://localhost:4173/
 
 ---
 
-## 🚀 STEP 2: PUSH TO GITHUB
 
-### 2.1 Create a GitHub repository
-
-1. Go to https://github.com/new
-2. Create a new repository:
-   - Name: `address-search-webapp`
-   - Description: `Japan Post Address Search Web App`
-   - Make it **PUBLIC**
-   - Do NOT initialize with README (we already have one)
-3. Click "Create repository"
-
-### 2.2 Connect local git to GitHub
-
-```bash
-cd c:\Users\Yusufbek\Desktop\address-search-webapp\Uzu_Exam
-
-# Add GitHub remote
-git remote add origin https://github.com/YOUR_USERNAME/address-search-webapp.git
-
-# Rename branch to main if needed
-git branch -M main
-
-# Push to GitHub
-git push -u origin main
-```
-
----
-
-## 🌐 STEP 3: DEPLOY TO VERCEL VIA GITHUB
-
-### 3.1 Connect Vercel to GitHub
-
-1. Go to https://vercel.com
-2. Sign in or create account
-3. Click "New Project"
-4. Select "Import Git Repository"
-5. Search for your repo: `address-search-webapp`
-6. Click "Import"
-
-### 3.2 Configure Project
-
-Vercel should auto-detect settings:
-- **Framework Preset**: Vite
-- **Build Command**: `npm run build`
-- **Output Directory**: `dist`
-- **Node Version**: 18
-
-Click "Deploy"
-
-**Wait 2-3 minutes for deployment to complete.**
-
-### 3.3 Get Your Live URL
-
-After deployment completes, Vercel will show your URL:
-```
-https://[project-name].vercel.app/
-```
-
-Example:
-```
-https://address-search-webapp-yusufbeks-projects.vercel.app/
-```
-
----
 
 ## ✅ VERIFICATION CHECKLIST
 
@@ -164,17 +100,4 @@ VITE_API_URL=https://api.example.com
 
 ---
 
-## 📞 SUPPORT
 
-**Deployment Questions:**
-- Vercel Docs: https://vercel.com/docs
-- GitHub Pages: https://pages.github.com/
-
-**App Issues:**
-- Check browser console (F12)
-- Verify CSV data loaded in Network tab
-- Check localStorage isn't blocking data
-
----
-
-**Project is production-ready and waiting for deployment!** ✅

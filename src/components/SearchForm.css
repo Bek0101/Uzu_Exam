@@ -1,103 +1,244 @@
-.search-form {
-  background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  padding: 30px;
+/* Modern Card Container */
+.search-form-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 32px;
   margin-bottom: 30px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.3s ease;
 }
 
-.search-section {
-  margin-bottom: 25px;
+.search-form-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
-.search-section:last-of-type {
+/* Search Input Group */
+.search-input-group {
+  margin-bottom: 32px;
+}
+
+.search-input-group:last-before-divider {
   margin-bottom: 0;
 }
 
-.input-label {
-  display: block;
-  font-weight: 600;
-  font-size: 1.1rem;
-  margin-bottom: 8px;
-  color: #0066cc;
+/* Header Section */
+.search-input-header {
+  margin-bottom: 16px;
 }
 
-.input-hint {
+.search-input-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin-bottom: 6px;
+  cursor: text;
+}
+
+.search-input-icon {
+  font-size: 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.search-input-subtitle {
   font-size: 0.9rem;
   color: #666;
-  margin-bottom: 12px;
-  font-style: italic;
+  font-weight: 400;
+  margin: 0;
 }
 
-.input-wrapper {
+/* Input Field Styling */
+.search-input-field {
   position: relative;
   display: flex;
   align-items: center;
-}
-
-.search-input {
-  width: 100%;
-  padding: 12px 40px 12px 15px;
-  font-size: 1rem;
-  border: 2px solid #ddd;
-  border-radius: 6px;
   transition: all 0.2s ease;
-  font-family: 'Segoe UI', sans-serif;
 }
 
-.search-input:focus {
-  outline: none;
+.search-input-element {
+  width: 100%;
+  padding: 14px 42px 14px 16px;
+  font-size: 1.05rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background-color: #fafafa;
+  transition: all 0.3s ease;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+}
+
+.search-input-element::placeholder {
+  color: #aaa;
+}
+
+.search-input-field.focused .search-input-element {
   border-color: #0066cc;
-  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
-  background-color: #fafbff;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.08), inset 0 0 0 1px rgba(0, 102, 204, 0.1);
 }
 
-.clear-button {
+.search-input-field.filled .search-input-element {
+  border-color: #0066cc;
+  background-color: #f0f5ff;
+}
+
+.search-input-element:focus {
+  outline: none;
+}
+
+/* Clear Button */
+.search-input-clear {
   position: absolute;
-  right: 10px;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
   background: none;
   border: none;
   font-size: 1.2rem;
   cursor: pointer;
-  color: #999;
-  transition: color 0.2s ease;
-  padding: 0 8px;
+  color: #aaa;
+  transition: all 0.2s ease;
+  padding: 6px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.search-input-clear:hover {
+  color: #666;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.search-input-clear:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+/* Progress Bar for ZIP Input */
+.search-input-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background-color: #e0e0e0;
+  border-radius: 0 0 8px 8px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #0066cc, #0052a3);
+  transition: width 0.2s ease;
+}
+
+/* Helper Text */
+.search-input-helper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: 10px;
+  padding: 0 4px;
+}
+
+.helper-icon {
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Divider Section */
+.search-divider-section {
+  position: relative;
+  margin: 32px 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.clear-button:hover {
-  color: #666;
+.search-divider-line {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d0d0d0 20%, #d0d0d0 80%, transparent);
 }
 
-.input-status {
-  font-size: 0.85rem;
-  color: #0066cc;
-  margin-top: 8px;
-  font-weight: 500;
-}
-
-.divider {
-  text-align: center;
-  margin: 25px 0;
+.search-divider-text {
+  position: relative;
+  background-color: #ffffff;
+  padding: 0 16px;
   color: #999;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
 }
 
+/* Responsive Design */
 @media (max-width: 768px) {
-  .search-form {
-    padding: 20px;
+  .search-form-card {
+    padding: 24px;
+    margin-bottom: 24px;
+    border-radius: 10px;
   }
 
-  .input-label {
+  .search-input-group {
+    margin-bottom: 24px;
+  }
+
+  .search-input-title {
     font-size: 1rem;
   }
 
-  .search-input {
-    padding: 12px 40px 12px 12px;
+  .search-input-subtitle {
+    font-size: 0.85rem;
+  }
+
+  .search-input-element {
+    padding: 13px 40px 13px 14px;
     font-size: 16px; /* Prevents zoom on iOS */
+  }
+
+  .search-input-clear {
+    right: 12px;
+  }
+
+  .search-divider-section {
+    margin: 28px 0;
+  }
+
+  .search-divider-text {
+    padding: 0 12px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .search-form-card {
+    padding: 20px;
+    border-radius: 8px;
+  }
+
+  .search-input-title {
+    font-size: 0.95rem;
+    gap: 8px;
+  }
+
+  .search-input-icon {
+    font-size: 1.1rem;
+  }
+
+  .search-input-element {
+    padding: 12px 40px 12px 12px;
+    font-size: 16px;
   }
 }

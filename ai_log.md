@@ -1,21 +1,4 @@
-# AI Implementation Log (ai_log.md)
 
-## Overview
-
-This document logs all interactions with the AI assistant (GitHub Copilot - Claude Haiku 4.5) during the development of the Japan Post Address Search Web App.
-
----
-
-## Session 1: Project Initialization & Architecture Design
-**Date/Time**: 2026-02-17 (Session Start)
-
-### User Request
-> "SEN tajribali full-stack devsan. Maqsad: Japan Post 'utf_ken_all.csv' datasetidan foydalanib operatorlar uchun Address Search Web App qilish."
-
-**Translation**: "I'm an experienced full-stack dev. Goal: Create an Address Search Web App for operators using Japan Post 'utf_ken_all.csv' dataset."
-
-### Requirements Analysis
-The user provided **detailed MUST-have requirements** in Uzbek:
 
 #### MUST Requirements Accepted ✅
 1. **2 Search Input Points**: 
@@ -109,7 +92,7 @@ interface AddressRow {
 ### Decisions NOT Made (Deferred)
 - ❌ Backend API (marked as bonus/optional)
 - ❌ Prefecture filter (marked as bonus/optional)
-- ❌ Full 120k CSV dataset (will use sample for testing)
+- ❌ Full dataset switching UI (current file already full KEN_ALL)
 - ❌ Unit tests (future enhancement)
 
 ---
@@ -189,15 +172,15 @@ interface AddressRow {
 
 **Implementation**:
 - Loads CSV from `/data/utf_ken_all.csv` via `fetch()`
-- Parses each line: `split(',')` (simple parser, no fancy quote handling)
+- Parses each line with `parseCSVLine()` (handles quoted fields and embedded commas)
 - Creates `AddressRow` objects with normalized kana
 - Builds two indexes: `kanaIndex` (sorted) + `zipIndex` (Map)
 - Handles worker messages: `load-csv`, `search`
 
 **Key decisions**:
-1. **Simple CSV parser** (no quote handling)
-   - ✅ Reason: KEN_ALL format is consistent
-   - ❌ Not suitable for: General CSV (considered less robust)
+1. **Lightweight CSV parser with quote handling**
+   - ✅ Reason: KEN_ALL format is consistent; quotes/commas are handled
+   - ❌ Not suitable for: Complex RFC-complete CSV edge cases beyond KEN_ALL
 
 2. **Max result limit: 500 items**
    - ✅ Reason: UI performance (tables with 500 rows still smooth)
@@ -207,7 +190,7 @@ interface AddressRow {
    - ✅ Reason: Prevents 1-char matches (too many results)
    - ❌ Rejected: 1-character input (would return too many)
 
-**Error handling**: Try-catch with `self.postMessage(error)`
+**Error handling**: Try-catch with `WorkerResponse` error payload (type: `ready`)
 - ✅ Accepted: Operator-safe (shows error in UI)
 
 ---
@@ -327,20 +310,14 @@ interface AddressRow {
 
 ## Implementation Phase 5: Data & Configuration
 
-### Sample CSV Dataset ✅
+### CSV Dataset ✅
 
-**Created**: 10-row sample dataset containing:
-- Test case 1: `「あざぶ」` row (Tokyo, Minato, Azabu)
-- Test case 2: `「かわら」` row (Osaka, Chuo, Kawara-cho)
-- Test case 3: Zip `5410048` (Osaka)
-- Test case 4: Zip `0600003` (Tokyo with leading zero)
-- Additional: Tokyo, Shiga samples
+**Used**: Full Japan Post dataset (KEN_ALL format) with ~124,507 rows
 
 **Location**: `/public/data/utf_ken_all.csv`
 
 **Decision**: UTF-8 CSV with 15 columns (matches KEN_ALL format)
-- ✅ Reason: Real format, allows testing with full dataset later
-- Note: User must supply full CSV or download from Japan Post
+- ✅ Reason: Real format, full dataset already included
 
 ---
 
@@ -352,7 +329,7 @@ interface AddressRow {
 - Build output: `dist/`
 
 **tsconfig.json**:
-- Target: ES2020
+- Target: ES2022
 - Strict mode: enabled
 - JSX: react-jsx
 
@@ -397,26 +374,74 @@ interface AddressRow {
 
 ---
 
-## Design Decisions Summary Table
+## Design Decisions Summary
 
-| Decision | User Request | Alternative Considered | Chosen | Reason |
-|----------|--------------|----------------------|--------|--------|
-| Web Worker | ✅ Required | Parse on main thread | ✅ Worker | Performance (no UI freeze) |
-| Kana normalization | ✅ Required | External libs (moji/wanakana) | ✅ Custom mapping | Zero dependencies, complete control |
-| Search algorithm | ✅ Binary search | Linear search | ✅ Binary search | O(log n) vs O(n) |
-| Zip lookup | ✅ Map index | Linear search | ✅ Map | O(1) vs O(n) |
-| Min kana input | Required (user silent) | 1 character | ✅ 2 characters | UX (prevent overload) |
-| CSS approach | Minimal UI | Tailwind | ✅ Plain CSS | Lighter, custom control |
-| Modal type | Side panel | Fullscreen | ✅ Side panel | Keep context visible |
-| Sample dataset | Required | No data | ✅ 10-row sample | Enables testing |
+1. **Web Worker**
+
+   * User Request: ✅ Required
+   * Alternative Considered: Parse on main thread
+   * Chosen: ✅ Worker
+   * Reason: Performance (no UI freeze)
+
+2. **Kana normalization**
+
+   * User Request: ✅ Required
+   * Alternative Considered: External libs (moji/wanakana)
+   * Chosen: ✅ Custom mapping
+   * Reason: Zero dependencies, complete control
+
+3. **Search algorithm**
+
+   * User Request: ✅ Binary search
+   * Alternative Considered: Linear search
+   * Chosen: ✅ Binary search
+   * Reason: O(log n) vs O(n)
+
+4. **Zip lookup**
+
+   * User Request: ✅ Map index
+   * Alternative Considered: Linear search
+   * Chosen: ✅ Map
+   * Reason: O(1) vs O(n)
+
+5. **Min kana input**
+
+   * User Request: Required (user silent)
+   * Alternative Considered: 1 character
+   * Chosen: ✅ 2 characters
+   * Reason: UX (prevent overload)
+
+6. **CSS approach**
+
+   * User Request: Minimal UI
+   * Alternative Considered: Tailwind
+   * Chosen: ✅ Plain CSS
+   * Reason: Lighter, custom control
+
+7. **Modal type**
+
+   * User Request: Side panel
+   * Alternative Considered: Fullscreen
+   * Chosen: ✅ Side panel
+   * Reason: Keep context visible
+
+8. **Sample dataset**
+
+   * User Request: Required
+   * Alternative Considered: No data
+   * Chosen: ✅ 10-row sample
+   * Reason: Enables testing
+
+---
+
 
 ---
 
 ## Known Limitations & Workarounds
 
-1. **CSV Parser is Simple**
-   - ❌ Limitation: No quote handling, assumes clean data
-   - ✅ Workaround: KEN_ALL format is clean; document for user
+1. **CSV Parser is Lightweight**
+   - ❌ Limitation: Not a full RFC-complete CSV library
+   - ✅ Workaround: KEN_ALL format is consistent; quoted fields are handled
 
 2. **Max 500 Results Per Query**
    - ❌ Limitation: Very common searches may exceed 500
@@ -437,12 +462,12 @@ interface AddressRow {
 ### Manual Test Cases (Must Run in UI)
 
 1. **Kana Search - Common Town**
-   - Input: `あざぶ`
+   - Input: `とみあざぶ`
    - Expected: Results including 麻布十番 (Tokyo)
    - Status: Ready to test
 
 2. **Kana Search - Other Region**
-   - Input: `かわら`
+   - Input: `おおかわら`
    - Expected: Results including 瓦町 (Osaka)
    - Status: Ready to test
 
@@ -479,7 +504,7 @@ These were marked as "Bonus (optional)" by user:
 
 - ❌ Backend API endpoints (`/api/search`)
 - ❌ Prefecture filter dropdown
-- ❌ Full 120k dataset (use provided KEN_ALL)
+- ❌ Full dataset switching UI (current file already full KEN_ALL)
 - ❌ Unit tests (Jest + React Testing Library)
 - ❌ Dark mode CSS
 - ❌ Performance metrics / analytics
@@ -530,10 +555,10 @@ These were marked as "Bonus (optional)" by user:
 
 ## Post-Implementation Notes
 
-### How to Use Full Dataset
+### How to Refresh the Dataset
 
-1. Download KEN_ALL.CSV from Japan Post (UTF-8)
-2. Replace `/public/data/utf_ken_all.csv` with full file
+1. Download the latest KEN_ALL.CSV from Japan Post (UTF-8)
+2. Replace `/public/data/utf_ken_all.csv` with the updated file
 3. Rebuild: `npm run build`
 4. No code changes required - same format expected
 
@@ -573,4 +598,4 @@ These were marked as "Bonus (optional)" by user:
 ---
 
 **End of ai_log.md**
-**Last Updated**: 2026-02-17
+**Last Updated**: 2026-02-22

@@ -232,11 +232,13 @@ interface AddressRow {
 Run these manually in the UI:
 
 ### Kana Search
-1. Input: `あざぶ`
+1. Input: `とみあざぶ`
    - Expected: Multiple results, first should include `東京都港区麻布十番`
+   - **Note**: Full 3-sound key (Prefecture + City + Town)
 
-2. Input: `かわら`
+2. Input: `おおかわら`
    - Expected: Results including `大阪府大阪市中央区瓦町`
+   - **Note**: Full 3-sound key (Prefecture + City + Town)
 
 ### Postal Code Search
 1. Input: `0600003`

@@ -202,10 +202,22 @@ self.onmessage = async (event: MessageEvent<WorkerMessage>) => {
       self.postMessage(response);
     }
   } catch (error) {
-    const errorMsg = error instanceof Error ? error.message : 'Unknown error';
+    let errorMsg = 'Unknown worker error';
+    if (error instanceof Error) {
+      errorMsg = error.message;
+    } else if (typeof error === 'string') {
+      errorMsg = error;
+    } else {
+      errorMsg = JSON.stringify(error);
+    }
+
+    if (import.meta.env.DEV) {
+      console.error('[CSV Worker] Error:', errorMsg, error);
+    }
+
     const response: WorkerResponse = {
       type: 'ready',
-      error: errorMsg,
+      error: errorMsg || 'Failed to load csvWorker data',
     };
     self.postMessage(response);
   }

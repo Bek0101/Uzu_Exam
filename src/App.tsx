@@ -16,48 +16,61 @@ function App() {
 
   // Initialize Web Worker
   useEffect(() => {
-    // Import worker as URL
-    const csvWorkerUrl = new URL('./workers/csvWorker.ts', import.meta.url);
-    const worker = new Worker(csvWorkerUrl, { type: 'module' });
+    try {
+      // Use Vite's worker import syntax
+      const worker = new Worker(
+        new URL('./workers/csvWorker.ts', import.meta.url),
+        { type: 'module' }
+      );
 
-    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
-      const response = event.data;
+      worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+        const response = event.data;
 
-      if (response.type === 'ready') {
-        if (response.error) {
-          setError(response.error);
-          setIsLoading(false);
-        } else {
-          setError(null);
-          setIsLoading(false);
-          if (import.meta.env.DEV) {
-            console.log('CSV Worker ready, total records:', response.hitCount);
+        if (response.type === 'ready') {
+          if (response.error) {
+            setError(response.error);
+            setIsLoading(false);
+          } else {
+            setError(null);
+            setIsLoading(false);
+            if (import.meta.env.DEV) {
+              console.log('CSV Worker ready, total records:', response.hitCount);
+            }
           }
+        } else if (response.type === 'search-result') {
+          setSearchResults(response.result);
         }
-      } else if (response.type === 'search-result') {
-        setSearchResults(response.result);
-      }
-    };
+      };
 
-    worker.onerror = (event: ErrorEvent) => {
-      if (import.meta.env.DEV) {
-        console.error('[Main] Worker error:', event.message);
-      }
-      setError(`Worker error: ${event.message}`);
+      worker.onerror = (event: ErrorEvent) => {
+        const errorMsg =
+          event.message || event.error?.message || 'Unknown worker error';
+        if (import.meta.env.DEV) {
+          console.error('[Main] Worker error:', errorMsg);
+        }
+        setError(`Worker error: ${errorMsg}`);
+        setIsLoading(false);
+      };
+
+      // Load CSV
+      const message: WorkerMessage = {
+        type: 'load-csv',
+        csvUrl: '/data/utf_ken_all.csv',
+      };
+      worker.postMessage(message);
+
+      workerRef.current = worker;
+    } catch (err) {
+      const errMsg =
+        err instanceof Error ? err.message : 'Failed to initialize worker';
+      setError(errMsg);
       setIsLoading(false);
-    };
-
-    // Load CSV
-    const message: WorkerMessage = {
-      type: 'load-csv',
-      csvUrl: '/data/utf_ken_all.csv',
-    };
-    worker.postMessage(message);
-
-    workerRef.current = worker;
+    }
 
     return () => {
-      worker.terminate();
+      if (workerRef.current) {
+        workerRef.current.terminate();
+      }
     };
   }, []);
 

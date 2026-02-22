@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './SearchForm.css';
 
 interface SearchFormProps {
@@ -8,6 +8,8 @@ interface SearchFormProps {
 const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
   const [kanaInput, setKanaInput] = useState('');
   const [zipInput, setZipInput] = useState('');
+  const [kanaFocused, setKanaFocused] = useState(false);
+  const [zipFocused, setZipFocused] = useState(false);
 
   const handleKanaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -39,53 +41,73 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
   };
 
   return (
-    <div className="search-form">
-      <div className="search-section">
-        <label htmlFor="kana-input" className="input-label">
-          📝 Kana Search (Hiragana)
-        </label>
-        <p className="input-hint">
-          Enter 2+ characters to search. Example: とみあざぶ, きたく
-        </p>
-        <div className="input-wrapper">
+    <div className="search-form-card">
+      {/* Kana Search Section */}
+      <div className="search-input-group">
+        <div className="search-input-header">
+          <label htmlFor="kana-input" className="search-input-title">
+            <span className="search-input-icon">📝</span>
+            Kana Search
+          </label>
+          <p className="search-input-subtitle">Search by hiragana characters</p>
+        </div>
+
+        <div className={`search-input-field ${kanaFocused ? 'focused' : ''} ${kanaInput ? 'filled' : ''}`}>
           <input
             id="kana-input"
             type="text"
             value={kanaInput}
             onChange={handleKanaChange}
-            placeholder="Type hiragana (e.g., あざぶ)"
-            className="search-input"
+            onFocus={() => setKanaFocused(true)}
+            onBlur={() => setKanaFocused(false)}
+            placeholder="とみあざぶ"
+            className="search-input-element"
             autoComplete="off"
           />
           {kanaInput && (
             <button
               onClick={handleKanaClear}
-              className="clear-button"
+              className="search-input-clear"
               aria-label="Clear kana input"
+              type="button"
             >
               ✕
             </button>
           )}
         </div>
+
+        <div className="search-input-helper">
+          <span className="helper-icon">ℹ</span>
+          <span>Enter 2 or more characters (P+C+T). Example: とみあざぶ, おおかわら</span>
+        </div>
       </div>
 
-      <div className="divider">OR</div>
+      {/* Divider */}
+      <div className="search-divider-section">
+        <div className="search-divider-line"></div>
+        <span className="search-divider-text">OR</span>
+      </div>
 
-      <div className="search-section">
-        <label htmlFor="zip-input" className="input-label">
-          🔢 Postal Code Search (ZIP-7)
-        </label>
-        <p className="input-hint">
-          Enter exactly 7 digits. Example: 1060047, 5410048
-        </p>
-        <div className="input-wrapper">
+      {/* Postal Code Search Section */}
+      <div className="search-input-group">
+        <div className="search-input-header">
+          <label htmlFor="zip-input" className="search-input-title">
+            <span className="search-input-icon">🔢</span>
+            Postal Code Search
+          </label>
+          <p className="search-input-subtitle">Search by 7-digit ZIP code</p>
+        </div>
+
+        <div className={`search-input-field ${zipFocused ? 'focused' : ''} ${zipInput ? 'filled' : ''}`}>
           <input
             id="zip-input"
             type="text"
             value={zipInput}
             onChange={handleZipChange}
-            placeholder="7-digit postal code"
-            className="search-input"
+            onFocus={() => setZipFocused(true)}
+            onBlur={() => setZipFocused(false)}
+            placeholder="0600003"
+            className="search-input-element"
             maxLength={7}
             inputMode="numeric"
             autoComplete="off"
@@ -93,18 +115,33 @@ const SearchForm: React.FC<SearchFormProps> = ({ onSearch }) => {
           {zipInput && (
             <button
               onClick={handleZipClear}
-              className="clear-button"
+              className="search-input-clear"
               aria-label="Clear zip input"
+              type="button"
             >
               ✕
             </button>
           )}
+          {zipInput && (
+            <div className="search-input-progress">
+              <div className="progress-bar" style={{ width: `${(zipInput.length / 7) * 100}%` }}></div>
+            </div>
+          )}
         </div>
-        {zipInput && zipInput.length < 7 && (
-          <p className="input-status">
-            {7 - zipInput.length} digit(s) remaining
-          </p>
-        )}
+
+        <div className="search-input-helper">
+          {zipInput && zipInput.length < 7 ? (
+            <>
+              <span className="helper-icon">⏱</span>
+              <span>{7 - zipInput.length} digit{7 - zipInput.length !== 1 ? 's' : ''} remaining</span>
+            </>
+          ) : (
+            <>
+              <span className="helper-icon">ℹ</span>
+              <span>Exactly 7 digits. Leading zeros are preserved (e.g., 0600003)</span>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
